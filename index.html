@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Police FIR Tracking System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    header {
+      background-color: #004080;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+    section {
+      background: white;
+      max-width: 600px;
+      margin: 20px auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 25px;
+    }
+    h2 {
+      color: #004080;
+      text-align: center;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-top: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      background: #004080;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0059b3;
+    }
+    .response {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 5px;
+      font-weight: bold;
+      text-align: center;
+      display: none;
+    }
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+
+<header>Police FIR Tracking System</header>
+
+<!-- FILE FIR -->
+<section>
+  <h2>File New FIR</h2>
+  <form id="fileFIRForm">
+    <label>FIR Number</label>
+    <input type="text" id="fir_number" required />
+
+    <label>Complainant Name</label>
+    <input type="text" id="complainant_name" required />
+
+    <label>Mobile Number</label>
+    <input type="text" id="complainant_mobile" required />
+
+    <label>Police Station</label>
+    <select id="police_station" required>
+      <option disabled selected>Select Station</option>
+      <option>Central Police Station</option>
+      <option>North Police Station</option>
+      <option>East Police Station</option>
+      <option>South Police Station</option>
+      <option>West Police Station</option>
+    </select>
+
+    <label>Description</label>
+    <textarea id="description" rows="3" required></textarea>
+
+    <label>Date Filed</label>
+    <input type="date" id="date_filed" required />
+
+    <button type="submit">Submit FIR</button>
+  </form>
+  <div id="fileFIRResponse" class="response"></div>
+</section>
+
+<!-- TRACK FIR -->
+<section>
+  <h2>Track FIR Status</h2>
+  <form id="trackFIRForm">
+    <label>FIR Number</label>
+    <input type="text" id="track_fir_number" required />
+
+    <button type="submit">Track FIR</button>
+  </form>
+  <div id="trackFIRResponse" class="response"></div>
+</section>
+
+<!-- UPDATE FIR -->
+<section>
+  <h2>Update FIR Status</h2>
+  <form id="updateFIRForm">
+    <label>FIR Number</label>
+    <input type="text" id="update_fir_number" required />
+
+    <label>Status</label>
+    <select id="status" required>
+      <option disabled selected>Select Status</option>
+      <option>Under Investigation</option>
+      <option>Pending</option>
+      <option>Closed</option>
+      <option>Rejected</option>
+    </select>
+
+    <button type="submit">Update FIR</button>
+  </form>
+  <div id="updateFIRResponse" class="response"></div>
+</section>
+
+<script>
+  const API = "https://police-fir-backend.onrender.com/api/fir";
+
+  /* ---------------- FILE FIR ---------------- */
+  document.getElementById("fileFIRForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+      fir_number: fir_number.value,
+      complainant_name: complainant_name.value,
+      complainant_mobile: complainant_mobile.value,
+      police_station: police_station.value,
+      description: description.value,
+      date_filed: date_filed.value,
+    };
+
+    const res = await fetch(`${API}/file`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    const box = document.getElementById("fileFIRResponse");
+
+    if (res.ok) {
+      box.textContent = "FIR filed successfully!";
+      box.className = "response success";
+      box.style.display = "block";
+    } else {
+      box.textContent = "Failed to file FIR.";
+      box.className = "response error";
+      box.style.display = "block";
+    }
+  });
+
+  /* ---------------- TRACK FIR ---------------- */
+  document.getElementById("trackFIRForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const fir = track_fir_number.value;
+
+    const res = await fetch(`${API}/track/${fir}`);
+    const box = document.getElementById("trackFIRResponse");
+
+    if (res.ok) {
+      const data = await res.json();
+      box.innerHTML = `
+        <strong>Status:</strong> ${data.status} <br>
+        <strong>Station:</strong> ${data.police_station} <br>
+        <strong>Description:</strong> ${data.description}
+      `;
+      box.className = "response success";
+      box.style.display = "block";
+    } else {
+      box.textContent = "FIR not found.";
+      box.className = "response error";
+      box.style.display = "block";
+    }
+  });
+
+  /* ---------------- UPDATE FIR ---------------- */
+  document.getElementById("updateFIRForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+      fir_number: update_fir_number.value,
+      status: status.value
+    };
+
+    const res = await fetch(`${API}/update-status`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    const box = document.getElementById("updateFIRResponse");
+
+    if (res.ok) {
+      box.textContent = "FIR updated successfully!";
+      box.className = "response success";
+      box.style.display = "block";
+    } else {
+      box.textContent = "Failed to update FIR.";
+      box.className = "response error";
+      box.style.display = "block";
+    }
+  });
+</script>
+
+</body>
+</html>

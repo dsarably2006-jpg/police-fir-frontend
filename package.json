@@ -1,0 +1,10 @@
+{
+  "name": "police-fir-frontend",
+  "version": "1.0.0",
+  "main": "frontend-server.js",
+  "scripts": {
+    "start": "node frontend-server.js"
+  },
+  "author": "",
+  "license": "ISC"
+}
